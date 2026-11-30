@@ -1,5 +1,4 @@
 let carousel,balloon1,balloon2,surpriseBox;
-
 window.addEventListener("DOMContentLoaded",function() {
   carousel = document.getElementById("carousel-arms");
   carousel.r = 0;
@@ -29,8 +28,6 @@ window.addEventListener("DOMContentLoaded",function() {
   balloon2 = document.getElementById("balloon2"); //red
   balloon2.y = 0.5
   balloon2.dy = 0.02;
-  
-
   loop();
 }) 
 
@@ -51,5 +48,3 @@ function loop(){
   }
   window.requestAnimationFrame( loop );
 }
-
-
