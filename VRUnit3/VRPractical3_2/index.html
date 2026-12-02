@@ -1,0 +1,25 @@
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+    <script src="script.js"></script>
+    <script src="ufo.js"></script>
+    <script src="rocket.js"></script>
+    <script src="snowman.js"></script>
+    <script src="snowflake.js"></script>
+  </head>
+    <body >
+      <a-scene>
+        <a-assets>
+          <img id="rad" src="radiation.png">
+        </a-assets>
+        <a-plane color="brown" position="0 0 -5" rotation="-90 0 0" width="50" height="50"></a-plane>
+        <a-sky color="blue"></a-sky>
+
+        <a-camera wasd-controls="acceleration: 100; fly: true" position="0 2 0">
+          <a-cursor></a-cursor>
+        </a-camera>
+        
+      </a-scene>
+
+    </body>
+</html>
