@@ -19,7 +19,7 @@ class Snowflake{
   }
   fall(){
     if(this.gone){
-        this.obj.setAttribute("opacity",0);
+        this.y=rnd(10,20);
     }
     this.y -= this.dy;
     this.obj.setAttribute("position",{x:this.x, y:this.y, z:this.z})
