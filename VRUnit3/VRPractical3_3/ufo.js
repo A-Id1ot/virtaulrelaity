@@ -3,7 +3,8 @@ class UFO {
         this.x = x;
         this.y = y;
         this.z = z;
-        this.dy = rnd(1,4)/5;
+        this.dx = rnd(1,2)/1000;
+        this.dz = rnd(1,2)/1000;
         this.time = 0;
         this.op = 0.6;
         this.obj = document.createElement("a-entity");
@@ -19,24 +20,25 @@ class UFO {
         this.obj.append(outer);
         this.obj.setAttribute("position", { x: x, y: y, z: z });
         let light = document.createElement("a-cone");
-        light.setAttribute("position", "0 -5 -3");
-        light.setAttribute("radius-bottom", "2");
+        light.setAttribute("position", "0 -10 -3");
+        light.setAttribute("radius-bottom", "3");
         light.setAttribute("radius-top", "0.5");
-        light.setAttribute("height", "10");
+        light.setAttribute("height", "20");
         light.setAttribute("color", "green");
         light.setAttribute("opacity", this.op);
         this.obj.append(light);
+        this.obj.setAttribute("scale",{x:0.5,y:0.5,z:0.5});
         scene.append(this.obj);
     }
     invade(){
-        this.y -= this.dy;
+        this.x += this.dx;
+        this.z += this.dz;
         this.obj.setAttribute("position",{x:this.x,y:this.y,z:this.z});
-        if(this.y < 20){
-            this.op = 0.6*(this.y/20);
-            this.obj.querySelector("a-cone").setAttribute("opacity",this.op);
+        if(this.x > 47||this.x<0){
+            this.dx = -this.dx;
         }
-        if(this.y < 0){
-            this.y = 0;
+        if(this.z > 25||this.z<1){
+            this.dz = -this.dz;
         }
     }
 }
