@@ -25,17 +25,20 @@ let maze = [
   "xpxxxppppxxpppxpppxpppppxpppppxpppxppppppppppxpx",
   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxex",
 ];
-let scene, camera, scoreText;
-let ufos = [], bullets = [], walls = [], falls = [], balls = [],spikes = [];
+let scene, camera, scoreText, exit;
+let ufos = [], bullets = [], walls = [], falls = [], balls = [], spikes = [];
 let collectedCount = 0;
 let totalBalls = 0;
+let gameWon = false;
 window.addEventListener("DOMContentLoaded", function () {
   scene = document.querySelector("a-scene");
   camera = document.querySelector("a-camera");
   scoreText = document.querySelector("#scoreText");
-  window.onclick = () => {
-    bullets.push(new Bullet());
-  };
+  window.addEventListener("keydown",function(e){
+    if(e.key == " "){
+      bullets.push(new Bullet());
+    }
+  });
   for (let i = 0; i < 5; i++) {
     let x = rnd(0, 47);
     let z = rnd(1, 25);
@@ -47,34 +50,32 @@ window.addEventListener("DOMContentLoaded", function () {
       if (cols[c] == "x") {
         walls.push(new Wall(c, 5, r));
       } else if (cols[c] == "p") {
-        let r=rnd(1,2);
-        if(r==1){
-          balls.push(new Ball(c, 5, r));
+        let chance = rnd(1, 10);
+        if (chance <= 8) {
+          balls.push(new Ball(c, 1, r));
           totalBalls++;
-        }else{
-          spikes.push(new Spike(c, 5, r));
+        } else {
+          let s=new Spike(c, 0.75, r);
+          spikes.push(s);
         }
       } else if (cols[c] == "y") {
         falls.push(new Fall(c, 5, r));
       } else if (cols[c] == "e") {
         exit = new Exit(c, 5, r);
+      }
     }
   }
   updateScore();
   loop();
 });
 function updateScore() {
-  if (scoreText) {
+  if (collectedCount >= totalBalls) {
+    scoreText.setAttribute("value", "You have collected everything, Find the exit to complete the game.");
+  } else {
     scoreText.setAttribute("value", `Collectibles: ${collectedCount} / ${totalBalls}`);
   }
-  if (collectedCount == totalBalls/3) {
-    alert("You have collected 1/3 of the collectibles.");
-  }
-  if(collectedCount == totalBalls){
-    alert("You have collected all the collectibles, find the exit to finish the game.");
-    exit.obj.remove();
-  }
 }
+
 function loop() {
   for (let ufo of ufos) {
     ufo.invade();
@@ -82,6 +83,7 @@ function loop() {
   for (let b of bullets) {
     b.fire();
   }
+
   if (camera) {
     for (let w of walls) {
       if (distance(camera, w.obj) < 0.45) {
@@ -89,23 +91,44 @@ function loop() {
         break;
       }
     }
-    for (let i = falls.length - 1; i >= 0; i--) {
-      if (distance(camera, falls[i].obj) < 0.6) {
-        falls[i].obj.remove();
-        falls.splice(i, 1);
+    for (let s of spikes) {
+      if (distance(camera, s.obj) < 0.45) {
+        camera.object3D.position.set(1, 1.3, 0);
+        break;
+      }
+      for (let b of bullets) {
+        if (distance(b.obj, s.obj) < 0.45) {
+          s.obj.remove();
+          b.obj.remove();
+          break;
+        }
+      }
+    }
+    for (let s of spikes) {
+      if (distance(camera, s.obj) < 0.45) {
+        camera.object3D.position.set(0, 1.3, 1);
+        break;
+      }
+      for (let b of bullets) {
+        if (distance(b.obj, s.obj) < 0.45) {
+          b.obj.remove();
+          s.obj.remove();
+          break;
+        }
       }
     }
     for (let i = balls.length - 1; i >= 0; i--) {
-      if (distance(camera, balls[i].obj) < 0.6) {
-        balls[i].obj.remove();
+      let ball = balls[i];
+      if (distance(camera, ball.obj) < 0.6) {
+        ball.obj.remove();
         balls.splice(i, 1);
         collectedCount++;
         updateScore();
       }
     }
-    if (exit && distance(camera, exit.obj) < 0.6) {
-      alert("You have completed the game. Reloading in 5 seconds.");
-      camera.object3D.position.set(1, 1.3, 0);
+    if (!gameWon && exit && collectedCount >= totalBalls && distance(camera, exit.obj) < 0.6) {
+      gameWon = true;
+      scoreText.setAttribute("value", "You have completed the game. Reloading in 5 seconds.");
       setTimeout(() => {
         window.location.reload();
       }, 5000);
