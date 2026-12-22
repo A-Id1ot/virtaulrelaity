@@ -30,6 +30,7 @@ let ufos = [], bullets = [], walls = [], falls = [], balls = [], spikes = [];
 let collectedCount = 0;
 let totalBalls = 0;
 let gameWon = false;
+let ufotime = 0;
 window.addEventListener("DOMContentLoaded", function () {
   scene = document.querySelector("a-scene");
   camera = document.querySelector("a-camera");
@@ -70,7 +71,8 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 function updateScore() {
   if (collectedCount >= totalBalls) {
-    scoreText.setAttribute("value", "You have collected everything, Find the exit to complete the game.");
+    scoreText.setAttribute("value", "You have collected everything, Find the exit to complete the game. It has been colored purple for you to find it.");
+    exit.obj.setAttribute("color","purple");
   } else {
     scoreText.setAttribute("value", `Collectibles: ${collectedCount} / ${totalBalls}`);
   }
@@ -82,48 +84,59 @@ function loop() {
   }
   for (let b of bullets) {
     b.fire();
+    if(distance(b.obj,falls[0].obj) < 0.45){
+      b.obj.remove();
+    }
   }
-
   if (camera) {
     for (let w of walls) {
-      if (distance(camera, w.obj) < 0.45) {
-        camera.object3D.position.set(1, 1.3, 0);
-        break;
-      }
-    }
-    for (let s of spikes) {
-      if (distance(camera, s.obj) < 0.45) {
-        camera.object3D.position.set(1, 1.3, 0);
+      if (distance(camera, w.obj) < 0.55) {
+        camera.object3D.position.set(1, 1.3, -1);
         break;
       }
       for (let b of bullets) {
-        if (distance(b.obj, s.obj) < 0.45) {
-          s.obj.remove();
-          b.obj.remove();
+        if (distance(b.obj, w.obj) < 0.45) {
+          b.obj.object3D.position.x = -100;
           break;
         }
       }
     }
     for (let s of spikes) {
       if (distance(camera, s.obj) < 0.45) {
-        camera.object3D.position.set(0, 1.3, 1);
+        camera.object3D.position.set(1, 1.3, -1);
         break;
       }
       for (let b of bullets) {
         if (distance(b.obj, s.obj) < 0.45) {
-          b.obj.remove();
-          s.obj.remove();
+          b.obj.object3D.position.x = -100;
+          b.obj.object3D.position.y = -100;
+          s.obj.object3D.position.x = -100;
+          s.obj.object3D.position.y = -100;
           break;
         }
       }
     }
-    for (let i = balls.length - 1; i >= 0; i--) {
-      let ball = balls[i];
+    for (let ball of balls) {
       if (distance(camera, ball.obj) < 0.6) {
-        ball.obj.remove();
-        balls.splice(i, 1);
+        ball.obj.object3D.position.x = -100;
+        ball.obj.object3D.position.y = -100;
         collectedCount++;
         updateScore();
+      }
+    }
+    for (let ufo of ufos) {
+      if (distance(camera, ufo.obj) < 2) {
+        camera.setAttribute("wasd-controls", "acceleration", 5);
+        setTimeout(() => {
+          ufotime++;
+        }, 500);
+        break;
+      } else {
+        camera.setAttribute("wasd-controls", "acceleration", 20);
+      }
+      if(ufotime > 5){
+        camera.object3D.position.set(1, 1.3, -1);
+        ufotime = 0;
       }
     }
     if (!gameWon && exit && collectedCount >= totalBalls && distance(camera, exit.obj) < 0.6) {
