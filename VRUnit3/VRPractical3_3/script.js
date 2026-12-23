@@ -31,10 +31,12 @@ let collectedCount = 0;
 let totalBalls = 0;
 let gameWon = false;
 let ufotime = 0;
+let ufoText;
 window.addEventListener("DOMContentLoaded", function () {
   scene = document.querySelector("a-scene");
   camera = document.querySelector("a-camera");
   scoreText = document.querySelector("#scoreText");
+  ufoText = document.querySelector("#ufoText");
   window.addEventListener("keydown",function(e){
     if(e.key == " "){
       bullets.push(new Bullet());
@@ -77,16 +79,12 @@ function updateScore() {
     scoreText.setAttribute("value", `Collectibles: ${collectedCount} / ${totalBalls}`);
   }
 }
-
 function loop() {
   for (let ufo of ufos) {
     ufo.invade();
   }
   for (let b of bullets) {
     b.fire();
-    if(distance(b.obj,falls[0].obj) < 0.45){
-      b.obj.remove();
-    }
   }
   if (camera) {
     for (let w of walls) {
@@ -95,7 +93,7 @@ function loop() {
         break;
       }
       for (let b of bullets) {
-        if (distance(b.obj, w.obj) < 0.45) {
+        if (distance(b.obj, w.obj) < 0.65) {
           b.obj.object3D.position.x = -100;
           break;
         }
@@ -124,19 +122,42 @@ function loop() {
         updateScore();
       }
     }
+    let underUFO = false;
+
     for (let ufo of ufos) {
       if (distance(camera, ufo.obj) < 2) {
-        camera.setAttribute("wasd-controls", "acceleration", 5);
-        setTimeout(() => {
-          ufotime++;
-        }, 500);
+        underUFO = true;
         break;
-      } else {
-        camera.setAttribute("wasd-controls", "acceleration", 20);
       }
-      if(ufotime > 5){
+    }
+    if (underUFO) {
+      camera.setAttribute("wasd-controls", "acceleration", 5);
+      ufotime += 0.016;
+      if (ufotime > 0) {
+        ufoText.setAttribute("opacity", "1");
+        ufoText.setAttribute("value", `Time under UFO: ${Math.floor(ufotime)}`);
+      }
+    } else {
+      camera.setAttribute("wasd-controls", "acceleration", 20);
+      ufoText.setAttribute("opacity", "0");
+      ufotime = 0;
+    }
+    if (ufotime > 10) {
+      camera.object3D.position.set(1, 1.3, -1);
+      ufoText.setAttribute("opacity", "0");
+      ufotime = 0;
+    }
+    for (let fall of falls) {
+      if (distance(camera, fall.obj) < 0.55) {
         camera.object3D.position.set(1, 1.3, -1);
-        ufotime = 0;
+        break;
+      }
+      for (let b of bullets) {
+        if (distance(b.obj, fall.obj) < 0.7) {
+          b.obj.object3D.position.set(-100, -100, -100);
+          fall.obj.object3D.position.set(-100, -100, -100);
+          break;
+        }
       }
     }
     if (!gameWon && exit && collectedCount >= totalBalls && distance(camera, exit.obj) < 0.6) {
